@@ -1,0 +1,68 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Clicker Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+        }
+        #cookie {
+            width: 200px;
+            height: 200px;
+            background-image: url('https://th.bing.com/th/id/OIP.RfL0Vtj1zVJKGPCh8CCO4wHaE8?w=286&h=190&c=7&r=0&o=5&dpr=1.3&pid=1.7');
+            background-size: cover;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+        #score {
+            font-size: 24px;
+            margin-top: 20px;
+        }
+        #upgrade {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cookie Clicker Game</h1>
+    <div id="cookie" onclick="addCookie()"></div>
+    <div id="score">Cookies: <span id="cookieCount">0</span></div>
+    <div>
+      <img src="data:image/webp;base64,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">
+            
+     <button id="upgrade" onclick="buyUpgrade()">Upgrade (Cost: 50 cookies)</button> 
+  </div>
+
+    <script>
+        let cookieCount = 0;
+        let cookiePerClick = 1;
+        let upgradeCost = 50;
+
+        function addCookie() {
+            cookieCount += cookiePerClick;
+            document.getElementById('cookieCount').innerText = cookieCount;
+        }
+
+        function buyUpgrade() {
+            if (cookieCount >= upgradeCost) {
+                cookieCount -= upgradeCost;
+                cookiePerClick++;
+                upgradeCost = Math.floor(upgradeCost * 1.5);
+                document.getElementById('cookieCount').innerText = cookieCount;
+                document.getElementById('upgrade').innerText = `Upgrade (Cost: ${upgradeCost} cookies)`;
+            } else {
+                alert("Not enough cookies!");
+            }
+        }
+    </script>
+
+</body>
+</html>

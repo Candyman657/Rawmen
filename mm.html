@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mustard Market</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --accent: #c79f1d;
+      --bg: #fffaf0;
+      --text: #232325;
+      --card: #ffffff;
+      --muted: #6b6b70;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+    .brand {
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .brand .logo {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: linear-gradient(135deg, #f4d03f, #f0b429);
+      border: 2px solid #a87900;
+    }
+    .brand h1 { font-size: 1.35rem; margin: 0; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem; margin-top: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #eee; border-radius: 12px;
+      padding: 1rem;
+      display: flex; flex-direction: column; gap: .75rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+    .card h3 { margin: 0; font-size: 1.1rem; }
+    .price { font-weight: 600; color: #0f7b38; }
+    .desc { color: var(--muted); font-size: .95rem; }
+    .actions { display: flex; gap: .5rem; align-items: center; }
+    .qty {
+      width: 72px; padding: .4rem .5rem; border: 1px solid #ddd; border-radius: 8px;
+    }
+    button {
+      padding: .55rem .8rem; border-radius: 10px; border: 1px solid #222;
+      background: #222; color: #fff; cursor: pointer;
+    }
+    button.secondary {
+      background: transparent; color: #222; border-color: #bbb;
+    }
+    main { display: grid; grid-template-columns: 1.6fr .9fr; gap: 1.25rem; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .cart {
+      background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 1rem;
+      position: sticky; top: 72px;
+      height: fit-content;
+    }
+    .cart h2 { margin: 0 0 .75rem 0; font-size: 1.2rem; }
+    .cart-list { display: flex; flex-direction: column; gap: .5rem; }
+    .cart-item {
+      display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: .5rem;
+      border-bottom: 1px dashed #eee; padding-bottom: .5rem;
+    }
+    .cart-item:last-child { border: none; }
+    .subtotal { display: flex; justify-content: space-between; margin-top: .75rem; font-weight: 600; }
+    .checkout {
+      display: grid; gap: .6rem; margin-top: 1rem;
+    }
+    .checkout input {
+      padding: .55rem .7rem; border: 1px solid #ddd; border-radius: 8px; width: 100%;
+    }
+    .note { color: var(--muted); font-size: .9rem; }
+    footer {
+      margin-top: 2rem; padding: 2rem 0; border-top: 1px solid #eee; color: var(--muted);
+    }
+    .tag { font-size: .78rem; background: #f7f3da; color: #6a5400; padding: .2rem .45rem; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap brand">
+      <div class="logo" aria-hidden="true"></div>
+      <h1>Mustard Market</h1>
+      <span class="tag" style="margin-left:auto;">Demo shop</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main>
+      <section>
+        <h2>Mustards</h2>
+        <p class="note">Add jars to your basket. Prices include VAT; this is a demo (no real payment).</p>
+        <div id="products" class="grid"></div>
+      </section>
+
+      <aside class="cart" aria-live="polite">
+        <h2>Your basket</h2>
+        <div id="cartList" class="cart-list"></div>
+        <div class="subtotal">
+          <span>Total</span>
+          <span id="cartTotal">£0.00</span>
+        </div>
+        <div class="checkout">
+          <input id="name" type="text" placeholder="Full name" />
+          <input id="email" type="email" placeholder="Email" />
+          <input id="address" type="text" placeholder="Delivery address" />
+          <button id="checkoutBtn">Checkout</button>
+          <p class="note">On checkout, we’ll just show a confirmation message.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>© Mustard Market — A simple HTML demo shop.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Demo product data
+    const products = [
+      {
+        id: 'english',
+        name: 'English Mustard',
+        price: 1.99,
+        desc: 'Bold, hot, and classic. Perfect with roasts and pies.',
+        size: '200g',
+        tags: ['hot', 'classic']
+      },
+      {
+        id: 'dijon',
+        name: 'Dijon Mustard',
+        price: 2.49,
+        desc: 'Smooth and tangy French style, great in dressings.',
+        size: '215g',
+        tags: ['smooth', 'tangy']
+      },
+      {
+        id: 'wholegrain',
+        name: 'Wholegrain Mustard',
+        price: 2.79,
+        desc: 'Rustic texture with visible seeds; brilliant with sausages.',
+        size: '210g',
+        tags: ['grainy', 'rustic']
+      },
+      {
+        id: 'honey',
+        name: 'Honey Mustard',
+        price: 2.59,
+        desc: 'Sweet heat for glazes, sandwiches, and dips.',
+        size: '200g',
+        tags: ['sweet', 'mild']
+      },
+      {
+        id: 'german',
+        name: 'German Mustard',
+        price: 2.29,
+        desc: 'Medium heat, balanced and versatile.',
+        size: '200g',
+        tags: ['medium', 'balanced']
+      }
+    ];
+
+    const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+    const productsEl = document.getElementById('products');
+    const cartListEl = document.getElementById('cartList');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+
+    const cart = new Map(); // id -> { product, qty }
+
+    function renderProducts() {
+      productsEl.innerHTML = '';
+      products.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${p.name}</h3>
+          <div class="desc">${p.desc}</div>
+          <div class="note">Jar size: ${p.size}</div>
+          <div style="display:flex; gap:.35rem; flex-wrap:wrap;">
+            ${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+          </div>
+          <div class="price">${currency.format(p.price)}</div>
+          <div class="actions">
+            <input type="number" min="1" value="1" class="qty" aria-label="Quantity"/>
+            <button data-id="${p.id}">Add to basket</button>
+            <button class="secondary" data-buy-now="${p.id}">Buy now</button>
+          </div>
+        `;
+        const qtyInput = card.querySelector('.qty');
+        card.querySelector('button[data-id]').addEventListener('click', () => {
+          const qty = Math.max(1, Number(qtyInput.value || 1));
+          addToCart(p, qty);
+        });
+        card.querySelector('button[data-buy-now]').addEventListener('click', () => {
+          addToCart(p, Math.max(1, Number(qtyInput.value || 1)));
+          startCheckout();
+        });
+        productsEl.appendChild(card);
+      });
+    }
+
+    function addToCart(product, qty = 1) {
+      const existing = cart.get(product.id);
+      const newQty = (existing ? existing.qty : 0) + qty;
+      cart.set(product.id, { product, qty: newQty });
+      renderCart();
+    }
+
+    function updateQty(id, qty) {
+      const item = cart.get(id);
+      if (!item) return;
+      const newQty = Math.max(1, Number(qty || 1));
+      cart.set(id, { product: item.product, qty: newQty });
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      cart.delete(id);
+      renderCart();
+    }
+
+    function renderCart() {
+      cartListEl.innerHTML = '';
+      let total = 0;
+      cart.forEach(({ product, qty }) => {
+        const itemRow = document.createElement('div');
+        itemRow.className = 'cart-item';
+        const lineTotal = product.price * qty;
+        total += lineTotal;
+        itemRow.innerHTML = `
+          <div>
+            <strong>${product.name}</strong>
+            <div class="note">${currency.format(product.price)} × ${qty}</div>
+          </div>
+          <input type="number" min="1" value="${qty}" class="qty" aria-label="Update quantity"/>
+          <button class="secondary" data-remove="${product.id}">Remove</button>
+          <div style="text-align:right; font-weight:600;">${currency.format(lineTotal)}</div>
+        `;
+        const qtyInput = itemRow.querySelector('.qty');
+        qtyInput.addEventListener('change', (e) => updateQty(product.id, e.target.value));
+        itemRow.querySelector('button[data-remove]').addEventListener('click', () => removeFromCart(product.id));
+        cartListEl.appendChild(itemRow);
+      });
+      cartTotalEl.textContent = currency.format(total);
+      if (cart.size === 0) {
+        cartListEl.innerHTML = '<p class="note">Your basket is empty.</p>';
+      }
+    }
+
+    function startCheckout() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const address = document.getElementById('address').value.trim();
+
+      if (cart.size === 0) {
+        alert('Your basket is empty.');
+        return;
+      }
+      if (!name || !email || !address) {
+        alert('Please fill in your name, email, and address.');
+        return;
+      }
+
+      const items = [];
+      let total = 0;
+      cart.forEach(({ product, qty }) => {
+        items.push(`${product.name} x${qty}`);
+        total += product.price * qty;
+      });
+
+      alert(
+        `Thanks, ${name}!\n\nOrder summary:\n- ${items.join('\n- ')}\n\nTotal: ${currency.format(total)}\n\nA confirmation would be emailed to ${email} and delivered to:\n${address}\n\n(This is a demo—no payment processed.)`
+      );
+
+      // Reset cart
+      cart.clear();
+      renderCart();
+      document.getElementById('name').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('address').value = '';
+    }
+
+    checkoutBtn.addEventListener('click', startCheckout);
+
+    // Init
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
